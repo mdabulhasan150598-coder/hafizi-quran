@@ -1,0 +1,32 @@
+name: Build Hafizi Quran APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create Android platform files
+        run: flutter create . --org com.hafizi.quran --project-name hafizi_quran
+      - name: Set app display name
+        run: sed -i 's/android:label="hafizi_quran"/android:label="হাফেজি কোরআন শরীফ"/' android/app/src/main/AndroidManifest.xml
+      - name: Get dependencies
+        run: flutter pub get
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hafizi-Quran-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
